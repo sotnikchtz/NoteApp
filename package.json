@@ -1,0 +1,74 @@
+{
+  "name": "noteapp",
+  "version": "1.0.0",
+  "description": "Desktop notes app with Electron and SQLite",
+  "author": "0volo",
+  "main": "main.js",
+  "build": {
+    "appId": "com.noteapp.desktop",
+    "productName": "Заметки",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "styles.css",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/app-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Заметки"
+    },
+    "linux": {
+      "target": [
+        "tar.gz"
+      ],
+      "icon": "assets/app-icon.png",
+      "category": "Utility"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "assets/app-icon.icns",
+      "category": "public.app-category.productivity"
+    }
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:linux": "electron-builder --linux tar.gz --x64",
+    "dist:mac": "electron-builder --mac dmg zip --x64",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.2",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  }
+}

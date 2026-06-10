@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Notes App Logo</title>
+  <desc id="desc">Minimal ink notes application icon with a folded note, blue sync mark, and compact note lines.</desc>
+  <rect width="256" height="256" rx="42" fill="#1A1A1A"/>
+  <path d="M70 42h84l32 32v140H70z" fill="#FBFBF8"/>
+  <path d="M154 42v32h32z" fill="#D8D8D2"/>
+  <path d="M70 42h84l32 32v140H70z" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="2"/>
+  <rect x="91" y="92" width="74" height="10" rx="5" fill="#1A1A1A"/>
+  <rect x="91" y="120" width="52" height="10" rx="5" fill="#666666"/>
+  <rect x="91" y="148" width="74" height="10" rx="5" fill="#1A1A1A"/>
+  <rect x="91" y="176" width="40" height="10" rx="5" fill="#666666"/>
+  <path d="M54 64h20v128H54z" fill="#0066FF"/>
+  <path d="M194 151c0 24.3-19.7 44-44 44h-20v-22h20c12.2 0 22-9.8 22-22v-10h-18l30-32 30 32h-20z" fill="#0066FF"/>
+</svg>

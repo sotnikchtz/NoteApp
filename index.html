@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заметки</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="folders-panel">
+      <div class="folders-list" id="foldersList"></div>
+      <button class="folders-scroll-cue hidden" id="foldersScrollCue" type="button" title="Прокрутить ниже">
+        <svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <div class="folders-actions">
+        <button class="icon-button" id="addFolderButton" title="Новая папка">+</button>
+        <button class="icon-button" id="settingsButton" title="Настройки">⚙</button>
+      </div>
+    </aside>
+
+    <section class="notes-panel" id="notesPanel">
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Поиск">
+        <div class="bulk-actions hidden" id="bulkActions">
+          <button type="button" id="bulkPinButton">Закрепить</button>
+          <button type="button" id="bulkDeleteButton">Удалить</button>
+          <button type="button" id="bulkCancelButton" title="Снять выделение">×</button>
+        </div>
+      </div>
+      <div class="notes-list" id="notesList"></div>
+      <button class="new-note-button" id="newNoteButton">+ Новая заметка</button>
+    </section>
+
+    <div class="resizer" id="resizer"></div>
+
+    <main class="editor-panel" id="editorPanel">
+      <button class="close-note-button hidden" id="closeNoteButton" type="button" title="Закрыть заметку">×</button>
+      <div class="save-toast hidden" id="saveToast">Сохранено</div>
+      <div class="editor-empty" id="editorEmpty">
+        <button class="empty-create-button" id="emptyCreateNoteButton" type="button">+ Новая заметка</button>
+      </div>
+      <input class="title-input" id="titleInput" type="text" placeholder="Название заметки" disabled>
+      <div class="content-input" id="contentInput" contenteditable="false" data-placeholder="Текст заметки"></div>
+      <section class="settings-view hidden" id="settingsDialog">
+        <div class="settings-dialog">
+          <div class="settings-header">
+            <div class="dialog-title">Настройки</div>
+            <button class="settings-close" id="closeSettingsButton" type="button" title="Закрыть">×</button>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Внешний вид</div>
+            <label class="setting-row">
+              <span>Тёмная тема</span>
+              <input id="themeToggle" type="checkbox">
+            </label>
+            <label class="setting-field">
+              <span>Шрифт редактора</span>
+              <select id="fontSelect" title="Шрифт редактора">
+                <option value="system">Системный</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="'Segoe UI', sans-serif">Segoe UI</option>
+              </select>
+            </label>
+            <label class="setting-field">
+              <span>Масштаб <strong id="scaleValue">100%</strong></span>
+              <input id="scaleRange" type="range" min="50" max="200" value="100" step="5">
+            </label>
+            <div class="scale-actions hidden" id="scaleActions">
+              <button type="button" id="applyScaleButton">Применить</button>
+              <button type="button" id="cancelScaleButton">Отмена</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">SQLite</div>
+            <div class="settings-hint">Лучший вариант для полного переноса: папки, заметки, картинки, закрепы и даты. Автобэкап SQLite создаётся раз в день при запуске, хранятся последние 10 копий.</div>
+            <div class="sqlite-actions">
+              <button type="button" id="exportSqliteButton">Экспорт SQLite</button>
+              <button type="button" id="importSqliteButton">Импорт SQLite</button>
+            </div>
+            <div class="export-status" id="sqliteStatus"></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Экспорт в файлы</div>
+            <div class="export-format-grid">
+              <label><input type="checkbox" name="exportFormat" value="md" checked> .md</label>
+              <label><input type="checkbox" name="exportFormat" value="txt"> .txt</label>
+              <label><input type="checkbox" name="exportFormat" value="html"> .html</label>
+              <label><input type="checkbox" name="exportFormat" value="pdf"> .pdf</label>
+            </div>
+            <div class="export-path-row">
+              <input id="exportDirectoryInput" type="text" placeholder="Папка для экспорта" readonly>
+              <button type="button" id="chooseExportDirectoryButton">Выбрать</button>
+            </div>
+            <div class="export-status" id="exportStatus"></div>
+            <div class="dialog-actions">
+              <button type="button" id="exportNotesButton">Экспортировать</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Импорт из файлов</div>
+            <div class="settings-hint">Для переноса на другой компьютер лучше импортировать файл .html.</div>
+            <div class="export-status" id="importStatus"></div>
+            <div class="dialog-actions">
+              <button type="button" id="importNotesButton">Импортировать</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Недавно удалённые</div>
+            <div class="deleted-notes-layout">
+              <div class="deleted-notes-list" id="deletedNotesList"></div>
+              <div class="deleted-note-preview" id="deletedNotePreview">
+                <div class="deleted-note-empty">Выберите удалённую заметку</div>
+              </div>
+            </div>
+            <div class="dialog-actions">
+              <button type="button" id="clearDeletedNotesButton">Очистить удалённые</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="folder-menu hidden" id="folderMenu">
+    <button type="button" data-action="rename">Переименовать</button>
+    <button type="button" data-action="icon">Сменить пиктограмму</button>
+    <button type="button" data-action="delete">Удалить</button>
+  </div>
+
+  <div class="note-menu hidden" id="noteMenu">
+    <button type="button" data-note-action="select"><span>Выбрать</span></button>
+    <button type="button" data-note-action="pin"><span id="noteMenuPinText">Закрепить</span></button>
+    <button type="button" data-note-action="duplicate"><span>Дублировать</span></button>
+    <button type="button" data-note-action="delete"><span>Удалить</span></button>
+  </div>
+
+  <div class="editor-menu hidden" id="editorMenu">
+    <button type="button" data-command="undo"><span>Отменить</span><kbd>Ctrl+Z</kbd></button>
+    <button type="button" data-command="redo"><span>Повторить</span><kbd>Ctrl+Y</kbd></button>
+    <div class="menu-separator"></div>
+    <button type="button" data-command="cut"><span>Вырезать</span><kbd>Ctrl+X</kbd></button>
+    <button type="button" data-command="copy"><span>Копировать</span><kbd>Ctrl+C</kbd></button>
+    <button type="button" data-command="paste"><span>Вставить</span><kbd>Ctrl+V</kbd></button>
+    <button type="button" data-command="delete"><span>Удалить</span></button>
+    <div class="menu-separator"></div>
+    <button type="button" class="has-submenu" data-command="formatting"><span>Форматирование</span><span class="submenu-arrow">›</span></button>
+    <div class="menu-separator"></div>
+    <button type="button" data-command="select-all"><span>Выбрать всё</span><kbd>Ctrl+A</kbd></button>
+    <div class="menu-separator"></div>
+    <button type="button" class="has-submenu" data-command="spellcheck"><span>Проверка орфографии</span><span class="submenu-arrow">›</span></button>
+  </div>
+
+  <div class="format-menu hidden" id="formatMenu">
+    <button type="button" data-format="bold"><span>Жирный</span><kbd>Ctrl+B</kbd></button>
+    <button type="button" data-format="italic"><span>Курсив</span><kbd>Ctrl+I</kbd></button>
+    <button type="button" data-format="underline"><span>Подчёркнутый</span><kbd>Ctrl+U</kbd></button>
+    <button type="button" data-format="strike"><span>Зачёркнутый</span><kbd>Ctrl+Shift+X</kbd></button>
+    <button type="button" data-format="quote"><span>Цитата</span><kbd>Ctrl+Shift+.</kbd></button>
+    <button type="button" data-format="mono"><span>Моноширинный</span><kbd>Ctrl+Shift+M</kbd></button>
+    <button type="button" data-format="spoiler"><span>Скрытый</span><kbd>Ctrl+Shift+P</kbd></button>
+    <div class="menu-separator"></div>
+    <button type="button" data-format="link"><span>Добавить ссылку</span><kbd>Ctrl+K</kbd></button>
+    <button type="button" data-format="image"><span>Изображение</span></button>
+    <div class="menu-separator"></div>
+    <button type="button" data-format="bullet"><span>Список с точками</span></button>
+    <button type="button" data-format="number-dot"><span>Нумерация 1.</span></button>
+    <button type="button" data-format="number-paren"><span>Нумерация 1)</span></button>
+    <button type="button" data-format="checklist"><span>Чек-лист</span></button>
+    <button type="button" data-format="code-block"><span>Код-блок</span></button>
+    <div class="menu-separator"></div>
+    <button type="button" data-format="clear"><span>Без форматирования</span><kbd>Ctrl+Shift+N</kbd></button>
+  </div>
+
+  <div class="dialog-backdrop hidden" id="renameDialog">
+    <div class="dialog">
+      <div class="dialog-title">Переименовать папку</div>
+      <input id="renameFolderInput" type="text" autocomplete="off">
+      <div class="dialog-actions">
+        <button type="button" id="cancelRenameButton">Отмена</button>
+        <button type="button" id="saveRenameButton">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop hidden" id="iconDialog">
+    <div class="dialog icon-dialog">
+      <div class="dialog-title">Пиктограмма папки</div>
+      <div class="icon-grid" id="iconGrid"></div>
+      <div class="dialog-actions">
+        <button type="button" id="cancelIconButton">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop hidden" id="linkDialog">
+    <div class="dialog link-dialog">
+      <div class="dialog-title">Добавить ссылку</div>
+      <label class="link-field">
+        <span>Текст</span>
+        <input id="linkTextInput" type="text" autocomplete="off">
+      </label>
+      <label class="link-field">
+        <span>URL</span>
+        <input id="linkUrlInput" type="url" autocomplete="off">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="cancelLinkButton">Отмена</button>
+        <button type="button" id="saveLinkButton">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-backdrop hidden" id="confirmDialog">
+    <div class="dialog confirm-dialog">
+      <div class="dialog-title" id="confirmTitle">Подтвердить действие</div>
+      <div class="confirm-message" id="confirmMessage"></div>
+      <div class="dialog-actions">
+        <button type="button" id="cancelConfirmButton">Отмена</button>
+        <button type="button" id="confirmActionButton">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <input class="hidden-file" id="noteImageInput" type="file" accept="image/*">
+
+  <script src="renderer.js"></script>
+</body>
+</html>

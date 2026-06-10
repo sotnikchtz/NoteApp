@@ -1,0 +1,31 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('notesApi', {
+  listFolders: () => ipcRenderer.invoke('folders:list'),
+  createFolder: (payload) => ipcRenderer.invoke('folders:create', payload),
+  renameFolder: (payload) => ipcRenderer.invoke('folders:rename', payload),
+  updateFolderOrder: (ids) => ipcRenderer.invoke('folders:order', ids),
+  deleteFolder: (id) => ipcRenderer.invoke('folders:delete', id),
+  listNotes: (folderId) => ipcRenderer.invoke('notes:list', folderId),
+  searchNotes: (query) => ipcRenderer.invoke('notes:search', query),
+  getNote: (id) => ipcRenderer.invoke('notes:get', id),
+  createNote: (folderId) => ipcRenderer.invoke('notes:create', folderId),
+  updateNote: (payload) => ipcRenderer.invoke('notes:update', payload),
+  setNotePinned: (payload) => ipcRenderer.invoke('notes:pin', payload),
+  setNotesPinned: (payload) => ipcRenderer.invoke('notes:pin-many', payload),
+  duplicateNote: (id) => ipcRenderer.invoke('notes:duplicate', id),
+  moveNote: (payload) => ipcRenderer.invoke('notes:move', payload),
+  moveNotes: (payload) => ipcRenderer.invoke('notes:move-many', payload),
+  deleteNote: (id) => ipcRenderer.invoke('notes:delete', id),
+  deleteNotes: (ids) => ipcRenderer.invoke('notes:delete-many', ids),
+  listDeletedNotes: () => ipcRenderer.invoke('deleted-notes:list'),
+  restoreDeletedNote: (id) => ipcRenderer.invoke('deleted-notes:restore', id),
+  purgeDeletedNote: (id) => ipcRenderer.invoke('deleted-notes:purge', id),
+  clearDeletedNotes: () => ipcRenderer.invoke('deleted-notes:clear'),
+  openExternalLink: (url) => ipcRenderer.invoke('links:open', url),
+  exportSqlite: () => ipcRenderer.invoke('sqlite:export'),
+  importSqlite: () => ipcRenderer.invoke('sqlite:import'),
+  chooseExportDirectory: () => ipcRenderer.invoke('export:choose-directory'),
+  exportAllNotes: (payload) => ipcRenderer.invoke('export:all-notes', payload),
+  importNotes: () => ipcRenderer.invoke('import:notes')
+});
